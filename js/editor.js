@@ -10,7 +10,7 @@ function localOverride(name,fallback){const value=new URL(location.href).searchP
 const API_BASE=localOverride('api','https://hashbin.org'),CONTENT_BASE=localOverride('content','https://256t.us'),IS_LOCAL_API=API_BASE!=='https://hashbin.org';
 const clientId=IS_LOCAL_API?new URL(location.href).searchParams.get('client_id')||config.hashbinClientId:config.hashbinClientId;
 const callback=new URL(location.href);callback.hash='';callback.pathname=callback.pathname.replace(/index\.html$/,'');for(const key of [...callback.searchParams.keys()])if(!IS_LOCAL_API||!['api','content','client_id'].includes(key))callback.searchParams.delete(key);
-const store=new HashBinStore({clientId,redirectUri:callback.href,legacyStorage:optionalStorage('localStorage'),apiBase:API_BASE,contentBase:CONTENT_BASE,...IS_LOCAL_API?{loadSDK:()=>import(API_BASE+'/sdk/v0.4.0/hashbin.js'),fetchSource:(url,options)=>fetch(url.replace('https://256t.us/',CONTENT_BASE+'/'),options)}:{}});
+const store=new HashBinStore({clientId,redirectUri:callback.href,legacyStorage:optionalStorage('localStorage'),apiBase:API_BASE,contentBase:CONTENT_BASE,...IS_LOCAL_API?{loadSDK:()=>import(API_BASE+'/sdk/v0.6.0/hashbin.js'),fetchSource:(url,options)=>fetch(url.replace('https://256t.us/',CONTENT_BASE+'/'),options)}:{}});
 (async()=>{
  let aiHold=false;
  const originalHeader=document.querySelector('.topbar');

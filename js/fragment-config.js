@@ -28,7 +28,7 @@ export function transactions(storage,clientId=config.hashbinClientId){if(!storag
 export class HashBinStore extends kit.HashBinStore{
  constructor(options={}){
   let session;try{session=globalThis.sessionStorage;}catch{}
-  const load=options.loadSDK??(()=>import('../vendor/fragment-kit-v0.7.0/vendor/hashbin-sdk-v0.4.0.mjs'));
+  const load=options.loadSDK??(()=>import('../vendor/fragment-kit-v0.7.0/vendor/hashbin-sdk-v0.6.0.mjs'));
   super({config,type,...options,transactionStorage:transactions(options.transactionStorage??session,options.clientId??config.hashbinClientId),loadSDK:async()=>{
    const sdk=await load();return{...sdk,HashBinClient:class extends sdk.HashBinClient{
     constructor(clientOptions){super({...clientOptions,baseUrl:options.apiBase??clientOptions.baseUrl,contentBaseUrl:options.contentBase??clientOptions.contentBaseUrl});}
