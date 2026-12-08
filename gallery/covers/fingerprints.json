@@ -3,8 +3,8 @@
     "js/parse.js": "587fda4548814761f62620f4ac8b5a91ade0606eaa5b3fa52e9162ef343da074",
     "js/render.js": "20f8a8d7421d4204a59c1a5e33c092b181e1f87fb6c3063b581b635262ce8a7b",
     "js/diagram-features.js": "fea251f948d17b9984528dcc10b1edd3b04282848882bc55851660d561e3ba19",
-    "js/editor.js": "dd031fa76985935b05a3c7e9f07b6a6bee5adf4bb622902a6f427faaa5660ea4",
-    "js/fragment-config.js": "b96c43c9aa33344f5d4ae37f177faaec8f7af8d1eed26abe4c1b47a6f9f28e23",
+    "js/editor.js": "122ee0afaf02a16971f94775eca6f2568e6c2dcd591554e46a4a3d7a1ce5e742",
+    "js/fragment-config.js": "ff13bbcc5e6285278cd28b74a32fca01a5a5325079128385b6fa570e91ce424e",
     "js/gallery-catalog.js": "b8abacf2ccabd8d46f218d2a08b2c79ad178076d3efe73cd2ab270d132120d72",
     "engine-integrity.json": "0ded08a7ccb81c8d57a37a3d70ad6b68b7ec252a508236d5f908ac1e27380c90"
   },
