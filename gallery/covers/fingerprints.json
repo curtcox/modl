@@ -3,8 +3,8 @@
     "js/parse.js": "587fda4548814761f62620f4ac8b5a91ade0606eaa5b3fa52e9162ef343da074",
     "js/render.js": "20f8a8d7421d4204a59c1a5e33c092b181e1f87fb6c3063b581b635262ce8a7b",
     "js/diagram-features.js": "fea251f948d17b9984528dcc10b1edd3b04282848882bc55851660d561e3ba19",
-    "js/editor.js": "122ee0afaf02a16971f94775eca6f2568e6c2dcd591554e46a4a3d7a1ce5e742",
-    "js/fragment-config.js": "ff13bbcc5e6285278cd28b74a32fca01a5a5325079128385b6fa570e91ce424e",
+    "js/editor.js": "a688c2d5249cbbe9e8c74f84305f2e6bf12d6907e66dbc8ced06bd5f7f07f524",
+    "js/fragment-config.js": "12c338fa19f774f361a06afe72e7fae056ded9efb65302a73e27328a81940806",
     "js/gallery-catalog.js": "b8abacf2ccabd8d46f218d2a08b2c79ad178076d3efe73cd2ab270d132120d72",
     "engine-integrity.json": "0ded08a7ccb81c8d57a37a3d70ad6b68b7ec252a508236d5f908ac1e27380c90"
   },
@@ -24,7 +24,7 @@
     },
     "diagram-4": {
       "document": "3d160e5693b97a5e16bdcfe9139eb5ca4944a9724afb99beaa468e070ba7b31b",
-      "cover": "1e5f7e0bab0358f1468e739f0743714c69ea3758908f7d45f29dc4f8eef3fc8d"
+      "cover": "6f469d5bacfad36d946e06ee7e0b29cf5ff6be1b73dd5a027836f5adc129cbda"
     },
     "diagram-5": {
       "document": "594ce8d3053debb9ec4c40c7b5c72bfe1a0b6588c7d0bc5fde8a5e026443d32f",
