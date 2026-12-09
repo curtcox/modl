@@ -4,7 +4,7 @@ import {renderDiagram, nodeScale} from './render.js';
 import {layeredPositions, groupBounds, extraShape, marksFromURL} from './diagram-features.js';
 import { NODE_SIZES, NODE_SHAPES, EDGE_STYLES, COLORS, lexLine, parseAttrs, parseSource, normalizeUrl } from './parse.js';
 import{config,type,fromDocument,serializeLegacy,encodeState,urlState,documents,HashBinStore}from'./fragment-config.js';
-import{LocalDrafts,createStorage,HashBinPanel,createShell,mountMobileTabs,createShareDialog,createQrDialog,OfflineClient,openLibrary,createLibraryPanel}from'../vendor/fragment-kit-v0.7.0/src/index.js';
+import{LocalDrafts,createStorage,HashBinPanel,createShell,mountMobileTabs,createShareDialog,createQrDialog,OfflineClient,openLibrary,createLibraryPanel}from'../vendor/fragment-kit-v0.8.1/src/index.js';
 function optionalStorage(kind){try{return globalThis[kind];}catch{return undefined;}}
 function localOverride(name,fallback){const value=new URL(location.href).searchParams.get(name);try{const url=new URL(value);if(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname))return url.origin;}catch{}return fallback;}
 const API_BASE=localOverride('api','https://hashbin.org'),CONTENT_BASE=localOverride('content','https://256t.us'),IS_LOCAL_API=API_BASE!=='https://hashbin.org';

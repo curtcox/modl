@@ -1,2 +1,2 @@
 // Explicit deployment allowlist: tooling, tests and upstream QR reference stay private.
-export const publicAssets=["ai-comparison.json","ai-suite.json",'index.html','gallery.html','js','docs','icon.svg','manifest.webmanifest','fragment-kit.config.json','service-worker.js','gallery','vendor/fragment-kit-v0.7.0/src','vendor/fragment-kit-v0.7.0/vendor','vendor/fragment-kit-v0.7.0/LICENSE','vendor/fragment-kit-v0.7.0/manifest.json'];
+export const publicAssets=["ai-comparison.json","ai-suite.json",'index.html','gallery.html','js','docs','icon.svg','manifest.webmanifest','fragment-kit.config.json','service-worker.js','gallery','vendor/fragment-kit-v0.8.1/src','vendor/fragment-kit-v0.8.1/vendor','vendor/fragment-kit-v0.8.1/LICENSE','vendor/fragment-kit-v0.8.1/manifest.json'];
