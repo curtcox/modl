@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "node --test tests/unit/*.test.mjs",
-    "check": "node scripts/check.mjs",
+    "check": "node scripts/check.mjs && tasklines check --strict TASKS.md",
     "test:browser": "node tests/browser/deep-zoom.cjs http://127.0.0.1:8012/",
     "docs": "node scripts/build-docs.mjs",
     "gallery": "node scripts/gallery-catalog.mjs && node scripts/render-kit-gallery.mjs",
@@ -16,6 +16,7 @@
     "test:ai:browser": "node tests/browser/ai.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.1"
+    "@playwright/test": "1.64.1",
+    "todo": "github:curtcox/todo#v0.1.0"
   }
 }
