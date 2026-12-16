@@ -20,8 +20,9 @@ its deviation from AGENTS.md in the same commit.
 - [ ] Read the HashBin API and 256t content endpoints from config instead of `js/editor.js` ^service-endpoints
   §3.3.4, §6.4. `?api=` and `?content=` override them only on localhost.
   - [ ] The kit's configurable service and content bases (Fragment Kit `^service-bases`) ^kit-service-bases who:fk #external
-- [ ] Build `domain-migration.js`'s origin map from config, move it into the kit, or retire it when the migration window ends ^domain-migration needs:decide who:curt
+- [ ] Build `domain-migration.js`'s origin map from config, move it into the kit, or retire it when the migration window ends ^domain-migration needs:js
   §3.2.1, §12.1.1. The same fleet-wide map is copied in several apps.
+  Owner 2026-12-16 (asked in session): retire it now. Show a notice first, since unmoved drafts must then be exported by hand; then delete the module and its deviation. Same in every app with a copy
 - [ ] Remove `legacyWriter`, so new links are written in the shared `#v1.` form instead of `#h1=` ^legacy-writer
   §5.2. Keep reading `h1` links.
 - [ ] Audit §5.5 (bounds on `h1=` and legacy decoding), §7.6, §10.1 and §11 ^audit-rest
