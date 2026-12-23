@@ -5,5 +5,7 @@
 @media(max-width:767px){.main[data-fk-view="single"]>.left:not([hidden]),.main[data-fk-view="single"]>.right:not([hidden]){display:flex!important}.canvasControls{flex-wrap:wrap}.fk-status .status{flex-wrap:wrap}.svgWrap{min-height:0}.left textarea{min-height:0}.main[data-fk-view="split"]>.left,.main[data-fk-view="split"]>.right{display:flex!important;min-width:0}.help .grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-/* Keep the three view tabs and sharing actions on one phone toolbar row across system fonts. */
-@media(max-width:767px){.fk-header.fk-compact>.fk-toolbar{gap:4px;flex-wrap:nowrap;overflow-x:auto}.fk-header.fk-compact>.fk-toolbar>*{flex-shrink:0}.fk-header.fk-compact>.fk-toolbar button{padding:8px;font-size:14px;min-width:44px;white-space:nowrap}}
+/* The header stays one row; its toolbar wraps inside it. js/phone-toolbar.js moves that under the header on a phone. */
+.fk-header.fk-compact{flex-wrap:nowrap!important}.fk-header.fk-compact>.fk-brand{flex:none}.fk-header.fk-compact>.fk-toolbar{flex-basis:0;min-width:0}
+/* Keep the three view tabs, Ask and sharing in that one phone row across system fonts. */
+@media(max-width:767px){.fk-header.fk-compact>.fk-brand{flex:0 1 auto}.fk-header.fk-compact>.fk-toolbar{display:none}.fk-header+.fk-toolbar{display:flex;gap:4px;padding:4px 8px;flex-wrap:nowrap;overflow-x:auto}.fk-header+.fk-toolbar>*{flex-shrink:0}.fk-header+.fk-toolbar .fk-tabs{gap:4px}.fk-header+.fk-toolbar .fk-tabs button{flex:none}.fk-header+.fk-toolbar button{padding:8px 6px;font-size:14px;min-width:44px;white-space:nowrap}}

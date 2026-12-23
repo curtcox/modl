@@ -37,6 +37,7 @@ const PAGES = [
   { slug: "links", title: "Links & image nodes" },
   { slug: "sharing", title: "Sharing & positions" },
   { slug: "gotchas", title: "Gotchas" },
+  { slug: "problem-reports", title: "Report a problem" },
   { slug: "reference", title: "Grammar reference" },
   { slug: "examples", title: "Example gallery" },
 ];

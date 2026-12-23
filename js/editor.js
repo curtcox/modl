@@ -4,19 +4,21 @@ import {renderDiagram, nodeScale} from './render.js';
 import {layeredPositions, groupBounds, extraShape, marksFromURL} from './diagram-features.js';
 import { NODE_SIZES, NODE_SHAPES, EDGE_STYLES, COLORS, lexLine, parseAttrs, parseSource, normalizeUrl } from './parse.js';
 import{config,type,fromDocument,serializeLegacy,encodeState,urlState,documents,HashBinStore}from'./fragment-config.js';
-import{LocalDrafts,createStorage,HashBinPanel,createShell,mountMobileTabs,createShareDialog,createQrDialog,OfflineClient,openLibrary,createLibraryPanel}from'../vendor/fragment-kit-v0.8.1/src/index.js';
+import{LocalDrafts,createStorage,HashBinPanel,createShell,mountMobileTabs,createShareDialog,createQrDialog,OfflineClient,openLibrary,createLibraryPanel,showFailure,recordStep}from'../vendor/fragment-kit-v0.12.0/src/index.js';
 function optionalStorage(kind){try{return globalThis[kind];}catch{return undefined;}}
 function localOverride(name,fallback){const value=new URL(location.href).searchParams.get(name);try{const url=new URL(value);if(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname))return url.origin;}catch{}return fallback;}
 const API_BASE=localOverride('api','https://hashbin.org'),CONTENT_BASE=localOverride('content','https://256t.us'),IS_LOCAL_API=API_BASE!=='https://hashbin.org';
 const clientId=IS_LOCAL_API?new URL(location.href).searchParams.get('client_id')||config.hashbinClientId:config.hashbinClientId;
 const callback=new URL(location.href);callback.hash='';callback.pathname=callback.pathname.replace(/index\.html$/,'');for(const key of [...callback.searchParams.keys()])if(!IS_LOCAL_API||!['api','content','client_id'].includes(key))callback.searchParams.delete(key);
 const store=new HashBinStore({clientId,redirectUri:callback.href,legacyStorage:optionalStorage('localStorage'),apiBase:API_BASE,contentBase:CONTENT_BASE,...IS_LOCAL_API?{loadSDK:()=>import(API_BASE+'/sdk/v0.6.0/hashbin.js'),fetchSource:(url,options)=>fetch(url.replace('https://256t.us/',CONTENT_BASE+'/'),options)}:{}});
+import{mountPhoneToolbar}from'./phone-toolbar.js';
 (async()=>{
  let aiHold=false;
  const originalHeader=document.querySelector('.topbar');
  const shell=createShell({config,container:document.querySelector('.app')});
  const renderButton=document.createElement('button');renderButton.id='render';renderButton.textContent='Render once';renderButton.hidden=true;shell.drawer.body.append(renderButton);
  const shareButton=document.getElementById('btnCopy'),qrButton=document.getElementById('btnQr');shareButton.textContent='Share';qrButton.textContent='QR';
+ shell.toolbar.hidden=false; // The kit hides a toolbar it made without actions.
  shell.toolbar.append(shareButton,qrButton);
  for(const id of ['btnViewSource','btnViewDiagram','btnViewHelp','btnViewSplit','btnCommit','btnReset'])shell.drawer.body.append(document.getElementById(id));
  for(const id of ['btnViewSource','btnViewDiagram','btnViewSplit'])document.getElementById(id).hidden=true;
@@ -188,7 +190,8 @@ const store=new HashBinStore({clientId,redirectUri:callback.href,legacyStorage:o
   const savePayload=serializeLegacy;
   const cidFromHash=hash=>store.cid(hash);
   const stateFromContent=documents.parse;
-  function showLoadError(message){$errorBox.classList.add('show');$errorBox.textContent=message;$parseStatus.textContent='Load failed';$parseStatus.className='err';panel.status.textContent=message;}
+  // `doing` names what failed when it may be a defect, so it can be reported. What the diagram's own text or a file got wrong has none.
+  function showLoadError(message,error,doing){$errorBox.classList.add('show');if(doing)showFailure($errorBox,error,{doing});else $errorBox.textContent=message;$parseStatus.textContent='Load failed';$parseStatus.className='err';panel.status.textContent=message;}
   const rawLabel=document.createElement('label'),rawToggle=document.createElement('input');rawToggle.type='checkbox';rawToggle.id='show-raw-text';rawLabel.append(rawToggle,' Show text as written');shell.drawer.body.append(rawLabel);
   rawToggle.onchange=()=>{state.rawText=rawToggle.checked;renderAll();syncHash();};
   const pragmaPreview=document.createElement('pre');pragmaPreview.id='pragma-preview';pragmaPreview.setAttribute('aria-label','Highlighted gripeline pragmas');$src.after(pragmaPreview);
@@ -241,18 +244,18 @@ const store=new HashBinStore({clientId,redirectUri:callback.href,legacyStorage:o
   shareButton.onclick=()=>{try{share.open();document.getElementById('share-run').checked=autoRun;document.getElementById('share-run').dispatchEvent(new Event('change'));}catch(error){showLoadError(error.message);}};
   const qr=createQrDialog({config,urlState,onLoad:outcome=>{const incoming=new URL(outcome.kind==='cid'?urlState.link(location.href,outcome.cid):outcome.href),url=new URL(location.href);url.search=incoming.search;url.hash=incoming.hash;history.pushState(null,'',url);return openURL(url.href);},onSave:()=>{qrSave=true;qr.dialog.close();return panel.openSave();}});
   qrButton.onclick=()=>{try{qr.open(urlState.build(snapshotState({flush:true}),{run:autoRun&&!aiHold,view:viewMode==='split'?undefined:viewMode}).href);}catch(error){showLoadError(error.message);}};
-  renderButton.onclick=()=>{aiHold=false;renderButton.hidden=autoRun;try{state=fromDocument(type.normalize({src:$src.value,pos:state.pos,rawText:state.rawText,autorun:autoRun&&!aiHold,view:viewMode}));renderAll();syncHash();shell.drawer.dialog.close();}catch(error){showLoadError(error.message);}};
+  renderButton.onclick=()=>{aiHold=false;renderButton.hidden=autoRun;try{state=fromDocument(type.normalize({src:$src.value,pos:state.pos,rawText:state.rawText,autorun:autoRun&&!aiHold,view:viewMode}));renderAll();syncHash();shell.drawer.dialog.close();}catch(error){showLoadError(error.message,error,'Drawing the diagram');}};
   document.getElementById('btnReset').onclick=()=>{navigationRevision++;panel.cancelLoad();libraryPanel?.cancelLoad();cancelInteractions();drafts.opened();autoRun=true;renderButton.hidden=true;setViewMode('split');saved=null;applyState(makeDefaultState());renderAll();drafts.attempt(snapshotState(),true);syncHash();shell.drawer.dialog.close();};
   document.getElementById('btnCommit').onclick=()=>{drafts.attempt(snapshotState({flush:true}),true);syncHash({replace:false});shell.drawer.dialog.close();};
   const describe=doc=>doc?.src?.split('\n').map(line=>line.replace(/^\s*#\s?/,'').trim()).find(Boolean)??'';
-  const library=await openLibrary({config,type,describe}).catch(error=>{showLoadError(error.message);return null;});
+  const library=await openLibrary({config,type,describe}).catch(error=>{showLoadError(error.message,error,'Opening the library');return null;});
   if(library)libraryPanel=createLibraryPanel({library,store,urlState,getSnapshot:()=>type.normalize(snapshotState({flush:true})),getFingerprint:fingerprint,container:shell.toolbar,drafts,
    onLoad:doc=>{aiUI?.cancel();navigationRevision++;cancelInteractions();applyDocument(doc);syncHash();$parseStatus.textContent='Library revision loaded — press Render.';}});
   drafts.mount(shell.drawer.body,doc=>{navigationRevision++;panel.cancelLoad();libraryPanel?.cancelLoad();cancelInteractions();applyDocument(doc);void libraryPanel?.opened(doc,{record:false});syncHash();},doc=>doc.src);
   const download=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);};
-  const backup=document.createElement('button');backup.textContent='Download diagram';backup.onclick=()=>{try{download(new Blob([savePayload(snapshotState({flush:true}))],{type:'application/json'}),'diagram.json');}catch(error){showLoadError(error.message);}};shell.drawer.body.append(backup);
+  const backup=document.createElement('button');backup.textContent='Download diagram';backup.onclick=()=>{try{download(new Blob([savePayload(snapshotState({flush:true}))],{type:'application/json'}),'diagram.json');recordStep('downloaded',{format:'json'});}catch(error){showLoadError(error.message,error,'Downloading the diagram');}};shell.drawer.body.append(backup);
   const fileLabel=document.createElement('label'),file=document.createElement('input');fileLabel.textContent='Open diagram file';file.type='file';file.accept='.json,.modl,.txt';file.setAttribute('aria-label','Open diagram file');fileLabel.append(file);shell.drawer.body.append(fileLabel);
-  file.onchange=async()=>{const selected=file.files[0];file.value='';if(!selected)return;const revision=++navigationRevision;panel.cancelLoad();cancelInteractions();try{if(selected.size>config.maxBytes)throw Error('Diagram file exceeds 5 MiB.');const data=await selected.slice(0,config.maxBytes+1).arrayBuffer();if(revision!==navigationRevision)return;const value=documents.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));drafts.opened();applyDocument(value);void libraryPanel?.opened(value,{record:false});syncHash();shell.drawer.dialog.close();}catch(error){if(revision===navigationRevision)showLoadError(error.message);}};
+  file.onchange=async()=>{const selected=file.files[0];file.value='';if(!selected)return;const revision=++navigationRevision;panel.cancelLoad();cancelInteractions();try{if(selected.size>config.maxBytes)throw Error('Diagram file exceeds 5 MiB.');const data=await selected.slice(0,config.maxBytes+1).arrayBuffer();if(revision!==navigationRevision)return;const value=documents.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));drafts.opened();applyDocument(value);recordStep('opened a diagram',{from:'file'});void libraryPanel?.opened(value,{record:false});syncHash();shell.drawer.dialog.close();}catch(error){if(revision===navigationRevision)showLoadError(error.message);}};
   mobileTabs=mountMobileTabs({desktop:true,container:shell.toolbar,panels:[{label:'Text',panel:document.querySelector('.left')},{label:'Diagram',panel:document.querySelector('.right')}],onChange:index=>{const next=index===-1?'split':index===1?'diagram':'source';if(initialized&&!syncingView&&next!==viewMode)setViewMode(next,true);}});
   const textTab=shell.toolbar.querySelector('[role=tab]');
   const leaveHelp=()=>{if(viewMode==='help')setViewMode('source',true);};
@@ -544,6 +547,7 @@ const store=new HashBinStore({clientId,redirectUri:callback.href,legacyStorage:o
   let state = makeDefaultState();
   let diagram = null;
   let parseTimer = 0;
+  let lastDrawn; // Only a change is a step: a drag redraws on every frame.
 
   function makeDefaultState() {
     return {
@@ -601,6 +605,9 @@ const store=new HashBinStore({clientId,redirectUri:callback.href,legacyStorage:o
     prunePositions(diagram);
 
     render(diagram);
+    const drawn = parsed.errors.length === 0;
+    if (drawn !== lastDrawn) recordStep('drew the diagram', { finished: drawn, nodes: parsed.nodes.size, edges: parsed.edges.length });
+    lastDrawn = drawn;
     updateHashStatus();
     updateSavedState();
   }
@@ -612,7 +619,7 @@ const store=new HashBinStore({clientId,redirectUri:callback.href,legacyStorage:o
   async function openURL(href){
    const revision=++navigationRevision;lastNavigation=href;panel.cancelLoad();libraryPanel?.cancelLoad();cancelInteractions();drafts.opened();
    try{
-    const intent=urlState.parse(href),url=new URL(href),options={};
+    const intent=urlState.parse(href),url=new URL(href),options={};lastDrawn=undefined;recordStep('opened a diagram',{from:intent.kind});
     if(url.searchParams.has('run'))options.run=intent.run;if(intent.view)options.view=intent.view;
     if(intent.kind==='publish'){
      const result=await store.published(intent.hash);if(revision!==navigationRevision)return;
@@ -627,12 +634,12 @@ const store=new HashBinStore({clientId,redirectUri:callback.href,legacyStorage:o
      const{catalog}=await import('./gallery-catalog.js');if(revision!==navigationRevision)return;const{legacyExamples}=await import('./legacy-examples.js');if(revision!==navigationRevision)return;const example=catalog.find(example=>example.id===intent.id)??(legacyExamples[intent.id]?{document:legacyExamples[intent.id]}:null);if(!example)throw Error('Unknown diagram example.');applyDocument(example.document,null,options);void libraryPanel?.opened(example.document,{record:false});syncHash();
     }else if(intent.kind==='none'){applyDocument({...makeDefaultState(),autorun:intent.run,view:options.view??(matchMedia('(max-width:767px)').matches?'source':'split')},null,options);void libraryPanel?.opened(type.normalize(snapshotState()),{record:false});syncHash();}
     else throw Error('This diagram link is not supported.');
-   }catch(error){if(revision===navigationRevision)showLoadError(error.message);}
+   }catch(error){if(revision===navigationRevision)showLoadError(error.message,error,'Opening the link');}
   }
   $src.addEventListener('input',()=>{
    const revision=++navigationRevision;panel.cancelLoad();libraryPanel?.cancelLoad();clearTimeout(parseTimer);saved=null;
    drafts.attempt({src:$src.value,pos:state.pos,rawText:state.rawText,autorun:autoRun&&!aiHold,view:viewMode},true);
-   parseTimer=setTimeout(()=>{if(revision!==navigationRevision)return;try{type.normalize({src:$src.value,pos:state.pos});if(autoRun){state.src=$src.value;renderAll();}syncHash();}catch(error){showLoadError(error.message);}},160);
+   parseTimer=setTimeout(()=>{if(revision!==navigationRevision)return;let accepted=false;try{type.normalize({src:$src.value,pos:state.pos});accepted=true;if(autoRun){state.src=$src.value;renderAll();}syncHash();}catch(error){showLoadError(error.message,error,accepted?'Drawing the diagram':undefined);}},160);
   });
   $svg.addEventListener('pointerdown',()=>{navigationRevision++;panel.cancelLoad();libraryPanel?.cancelLoad();try{gestureFingerprint=savePayload(snapshotState());}catch{}},true);
   for(const name of ['pointerup','pointercancel'])$svg.addEventListener(name,()=>queueMicrotask(()=>{gestureFingerprint=null;}));
@@ -641,7 +648,7 @@ const store=new HashBinStore({clientId,redirectUri:callback.href,legacyStorage:o
   window.addEventListener('beforeunload',()=>{drafts.attempt({src:$src.value,pos:state.pos,rawText:state.rawText,autorun:autoRun&&!aiHold,view:viewMode});});
   globalThis.ModlApp={getSource:()=>$src.value,getSnapshot:()=>snapshotState(),openURL,setSource:src=>{$src.value=src;$src.dispatchEvent(new Event('input',{bubbles:true}));},render:()=>renderButton.click(),store,panel};
   const aiUI=await mountClientAi({config,type,urlState,getSnapshot:()=>type.normalize(snapshotState()),getFingerprint:fingerprint,container:shell.drawer.body,toolbar:shell.toolbar,status:message=>$parseStatus.textContent=message,onApply:doc=>{aiHold=true;navigationRevision++;panel.cancelLoad();cancelInteractions();applyState(fromDocument(doc));saved=null;drafts.attempt(snapshotState(),true);syncHash();renderButton.hidden=false;$parseStatus.textContent='Change accepted — press Render once in More.';void libraryPanel?.opened(doc,{record:false});}});
-  shell.header.insertBefore(document.getElementById('ask-open'),shell.header.querySelector('.fk-more'));
+  mountPhoneToolbar({header:shell.header,toolbar:shell.toolbar,menu:shell.drawer.body,keep:'.fk-tabs, #ask-open, #btnCopy, #btnQr'});
   await openURL(location.href);initialized=true;document.body.dataset.ready='true';
   store.retireLegacyTokens().catch(()=>{});
   offline.init().catch(error=>{shell.offlineStatus.textContent=error.message;});
